@@ -1,0 +1,13 @@
+# Keep scripts runnable with CRLF-enabled Git clients.
+*.sh text eol=lf
+*.swift text eol=lf
+*.md text eol=lf
+*.strings text eol=lf
+*.plist text eol=lf
+*.entitlements text eol=lf
+*.icns binary
+*.png binary
+
+# The regression tests assert exact encodings and line endings.
+*.csv -text
+*.tsv -text

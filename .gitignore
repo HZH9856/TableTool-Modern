@@ -1,0 +1,17 @@
+# Swift build products and local tools
+.build/
+.swiftpm/
+DerivedData/
+*.dSYM/
+*.app/
+xcuserdata/
+*.xcuserstate
+
+# Workstation files
+.DS_Store
+*.log
+.env
+.env.*
+*.p12
+*.mobileprovision
+*.provisionprofile

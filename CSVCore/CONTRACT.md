@@ -1,0 +1,36 @@
+# CSVCore in Table Tool Modern 2.0
+
+## Changes from the original Swift port
+
+The v1 notes below describe the starting API. This edition adds these options while keeping the existing public defaults.
+
+- `EditorReader.open` uses `CSVReader(interpretsNumbers: false)` so the document stores text without creating a decimal for every cell. The ordinary reader still performs exact conversion by default. GB18030 is available for manual use and pipe-delimited tables are detected.
+- `CSVCell.wasQuoted` tracks the original quoting independently of text equality. The writer accepts `quoteStyle` and `padRaggedRows`. The app uses `.preserve` and keeps short records in their original column order. A reordered table may require explicit empty fields.
+- `GridModel` uses stable UUIDs for rows and columns. It resolves row positions by lookup and stores a permutation for columns. Filtered copies retain the cells and syntax of the included records. Saving the document always writes the whole table.
+- The app supplies localized errors from its main bundle when compiled with `DIRECT_BUILD`. The Swift package still uses its own resource bundle.
+
+## CSVCore public contract (v1)
+
+Public sources: `Sources/CSVCore/CSVTypes.swift` and `CSVInterfaces.swift`. The semantics and signatures below are frozen; new features follow this contract. If an interface must break, record a migration note first rather than silently changing assumptions other modules rely on.
+
+## Values and serialization
+
+- `CSVCell.literal` is the cell content after decoding and after removing the surrounding CSV quotes and escapes. It keeps leading zeros, spaces, decimal/exponent notation and any Unicode exactly as written. It is neither the raw file bytes nor a token with its surrounding quotes. Writing preserves this literal by default; byte-identical quoting style is not promised.
+- `decimal: Decimal?` is an independent, optional, exact numeric interpretation. It must never go through `Double`, and a rounded `Decimal` must never be passed off as exact. When the value exceeds `Decimal`'s precision or range it is `nil`, but the literal is always kept. Changing a value creates a new cell, so an old numeric interpretation can never drift from an edited literal.
+- `CSVTable.rows` is a value type that keeps ragged rows. An empty file is zero rows; a blank physical line is one row with one empty cell; a trailing delimiter is a final explicit empty cell; a trailing newline does not add a row. A missing field and an explicit empty value are different in the model (there is no SQL-null semantics). The widest row defines `columnCount`.
+- `firstRowAsHeader` only affects interpretation. The first row stays in `rows[0]`; the reader never removes it and the writer never adds a second one. The UI adapter identifies rows and columns with stable UUIDs and keeps a UUID-to-storage-index map that is updated together with reordering and undo. The current display index is never used as a stable identity.
+
+## Configuration and errors
+
+- Defaults: UTF-8, comma, doubled-quote escaping, decimal point, no header. Delimiter and quote are each a single non-newline Unicode scalar (Tab is allowed) and must differ. Backslash escaping forbids a backslash as delimiter or quote. Every read/write entry point validates the configuration first.
+- The first 18 `CSVEncoding` cases map to the encodings the original app offered for manual selection. `gb18030` is an extra, detection-only candidate that is deliberately distinct from `gbk`. Encoding maps, strict encode/decode and "unsupported" errors, and detection must never silently fall back to replacement characters. Declaring a case is not a promise that the encoding has been verified.
+- `CSVSerialization` records, separately, the first line ending observed, the final line ending, and the BOM. Mixed line endings may be read and are normalised to the chosen line ending on write; a newline inside quotes is part of the literal and does not end a record. A zero-field row (`[]`) has no lossless representation and the writer fails explicitly; padding ragged rows with empty cells only ever happens on output. An empty file and a single empty cell serialize ambiguously, so the writer quotes a single empty cell (and fails if quote-less mode cannot express it) rather than dropping the row. UTF-16/32 without a BOM decode with the explicit byte order; the generic `utf16`/`utf32` default to big-endian, with a BOM taking precedence. A conflict between encoding and BOM is an explicit error.
+- `CSVSourceLocation` is a 1-based physical line and Unicode-scalar column. A line break counts a line and CRLF counts once. It is not a byte offset and not a table index. The row/column of an encoding failure is likewise 1-based when it can be located, otherwise `nil`.
+- `CSVError` distinguishes configuration, decoding, CSV structure, output encoding, column order, unsupported encoding and not-yet-implemented. Invalid quoting or a dangling escape must fail; a partial success must never overwrite the original file. Error messages are localized from the package's own string tables, with English as the key and the fallback.
+
+## Module contracts
+
+- The reader/writer provide `CSVReader: CSVReading` and `CSVWriter: CSVWriting`, both free of file-system side effects. The reader takes `Data` and an explicit configuration and returns the table, the configuration and the serialization info. The writer returns `Data` only after the whole input encoded successfully and never changes its input.
+- The writer's `columnOrder` is either `nil` or a complete permutation of `0..<columnCount`; a repeated, missing or out-of-range index is `invalidColumnOrder`. Output follows the display order. Ragged rows are padded to the widest row on output only. The default `literalPolicy` is `.preserve`; converting the decimal mark must be requested explicitly with `.convertDecimalMark(from:)`, converts only literals that match the source decimal syntax, never rebuilds long numbers through `Double` or `Decimal`, and never strips leading zeros. The target decimal mark comes from the configuration.
+- The detector provides `CSVDetector: CSVDetecting`; its implementation takes an injectable `any CSVReading` so unit tests can isolate it from the reader. Input is `Data` plus an ordered list of candidate encodings; output is configuration candidates sorted by score, with reasons and an ambiguity flag. A score only orders candidates; it is not a probability. An empty result explicitly means "no solution" and never picks a lossy encoding on its own. Errors and ambiguity are shown by the UI for manual correction. Large inputs are scored on a line-aligned sample and the best candidates are then verified with a strict read of the whole file.
+- The document layer keeps the original input bytes and the edited state: re-interpreting the format must never silently discard edits. Saving first obtains the fully encoded `Data` and then writes atomically. Converting a copy never quietly changes the current URL or input configuration.

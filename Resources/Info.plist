@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string></array>
+    <key>CFBundleExecutable</key><string>TableTool</string>
+    <key>CFBundleIdentifier</key><string>local.tabletool.modern</string>
+    <key>CFBundleName</key><string>Table Tool Modern</string>
+    <key>CFBundleDisplayName</key><string>Table Tool Modern</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>2.0.0</string>
+    <key>CFBundleVersion</key><string>21</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSPrincipalClass</key><string>TableToolApplication</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSSupportsAutomaticGraphicsSwitching</key><true/>
+    <key>NSHumanReadableCopyright</key><string>Local edition · Based on Table Tool © 2015–2016 Sandro Peham, Jakob Egger and Andreas Aigner, and Tabletool Swift. MIT.</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key><string>CSV Document</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.comma-separated-values-text</string></array>
+            <key>NSDocumentClass</key><string>CSVDocument</string>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>TSV Document</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.tab-separated-values-text</string></array>
+            <key>NSDocumentClass</key><string>CSVDocument</string>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Delimited Text</string>
+            <key>CFBundleTypeRole</key><string>Editor</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>LSItemContentTypes</key><array><string>public.plain-text</string><string>local.tabletool.psv</string></array>
+            <key>NSDocumentClass</key><string>CSVDocument</string>
+        </dict>
+    </array>
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>local.tabletool.psv</string>
+            <key>UTTypeConformsTo</key><array><string>public.plain-text</string></array>
+            <key>UTTypeDescription</key><string>Pipe-separated values</string>
+            <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>psv</string></array></dict>
+        </dict>
+    </array>
+</dict>
+</plist>
